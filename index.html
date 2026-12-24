@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Teste de coleta</title>
+<title>Teste de coleta v2</title>
 <style>body{font-family:sans-serif;padding:16px;line-height:1.7}li{margin:4px 0}</style>
 </head>
 <body>
-<h1>Teste de coleta</h1>
+<h1>Teste de coleta v2</h1>
 <ul id="log"></ul>
 <script>
 const W = "https://webhook.site/6b1fdd95-1538-4cf3-b964-5323757132fa";
@@ -18,18 +18,20 @@ function log(m){
   document.getElementById("log").appendChild(li);
 }
 
-function enviar(d){
+function enviar(nome, d){
   fetch(W,{
     method:"POST",
     headers:{"Content-Type":"text/plain"},
     body:JSON.stringify(d)
   })
-  .then(()=>log("enviado ✔"))
-  .catch(()=>log("falhou ✘"));
+  .then(r=>log(nome + ": enviado (status " + r.status + ")"))
+  .catch(e=>log(nome + ": FALHOU -> " + e));
 }
 
-// 1) dados básicos da visita
-enviar({
+log("URL usada: " + W);
+log("internet? " + navigator.onLine);
+
+enviar("visita", {
   tipo: "visita",
   cookie: document.cookie || "(vazio na 1a visita)",
   ua: navigator.userAgent,
@@ -38,19 +40,13 @@ enviar({
   horario: new Date().toISOString()
 });
 
-// 2) cria cookie do seu site e re-envia
 document.cookie = "id=" + Math.random().toString(36).slice(2) + "; max-age=2592000";
-enviar({
-  tipo: "cookie_novo",
-  cookie: document.cookie,
-  ua: navigator.userAgent
-});
+enviar("cookie_novo", { tipo:"cookie_novo", cookie: document.cookie });
 
-// 3) IP de quem visitou
 fetch("https://api.ipify.org?format=json")
   .then(r=>r.json())
-  .then(ip=>enviar({tipo:"ip", ip:ip.ip}))
-  .catch(()=>log("IP falhou"));
+  .then(ip=>enviar("ip", {tipo:"ip", ip:ip.ip}))
+  .catch(e=>log("ip: FALHOU -> " + e));
 </script>
 </body>
 </html>
