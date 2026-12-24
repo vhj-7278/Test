@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lab 3</title>
+  <title>Teste com Reddit (no-cors)</title>
 </head>
 <body style="font-family: sans-serif; padding: 20px; line-height: 1.7;">
   <h1>Teste com Reddit (no-cors)</h1>
@@ -47,7 +47,6 @@
     anotar('horario: ' + new Date().toISOString());
     anotar('');
 
-    // Requisições com no-cors
     var ENDPOINTS = [
       'https://www.reddit.com/api/me.json',
       'https://www.reddit.com/api/v1/me.json'
@@ -63,7 +62,6 @@
         credentials: 'include'
       })
         .then(function (res) {
-          // Com no-cors, res.type é "opaque" e você não lê o corpo
           anotar(nome + ' -> enviado (tipo: ' + res.type + ')');
         })
         .catch(function (e) {
