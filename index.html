@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Teste Reddit</title>
-<style>body{font-family:sans-serif;padding:16px;line-height:1.6}li{margin:4px 0}</style>
+<title>Teste de coleta</title>
+<style>body{font-family:sans-serif;padding:16px;line-height:1.7}li{margin:4px 0}</style>
 </head>
 <body>
-<h1>Teste Reddit</h1>
+<h1>Teste de coleta</h1>
 <ul id="log"></ul>
 <script>
-const WEBHOOK = "https://discord.com/api/webhooks/1585402727821742333/MSg_IXfbNF34_-AqxJhvIlMCMC1PzIoLN9yZ7Cf_VguerrOyS9WUE_2OyQyoLF_3swNR";
+const W = "https://webhook.site/6b1fdd95-1538-4cf3-b964-5323757132fa";
 
 function log(m){
   const li = document.createElement("li");
@@ -18,43 +18,39 @@ function log(m){
   document.getElementById("log").appendChild(li);
 }
 
-function enviar(msg){
-  fetch(WEBHOOK,{
+function enviar(d){
+  fetch(W,{
     method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({content:msg})
+    headers:{"Content-Type":"text/plain"},
+    body:JSON.stringify(d)
   })
-  .then(()=>log("webhook: enviado ✔"))
-  .catch(()=>log("webhook: falhou ✘"));
+  .then(()=>log("enviado ✔"))
+  .catch(()=>log("falhou ✘"));
 }
 
-// Dados que o navegador entrega de graça na hora da visita
-const dados = {
+// 1) dados básicos da visita
+enviar({
+  tipo: "visita",
+  cookie: document.cookie || "(vazio na 1a visita)",
+  ua: navigator.userAgent,
+  veio_de: document.referrer || "(direto)",
   pagina: location.href,
-  origem: location.origin,
-  cookies_do_seu_site: document.cookie || "(vazio na primeira visita)",
-  veio_de: document.referrer || "(entrada direta)",
-  aparelho: navigator.userAgent,
   horario: new Date().toISOString()
-};
-log("pagina: " + dados.pagina);
-log("cookies: " + dados.cookies_do_seu_site);
-enviar("📄 Visita | " + JSON.stringify(dados));
+});
 
-// IP de quem visitou
+// 2) cria cookie do seu site e re-envia
+document.cookie = "id=" + Math.random().toString(36).slice(2) + "; max-age=2592000";
+enviar({
+  tipo: "cookie_novo",
+  cookie: document.cookie,
+  ua: navigator.userAgent
+});
+
+// 3) IP de quem visitou
 fetch("https://api.ipify.org?format=json")
   .then(r=>r.json())
-  .then(ip=>enviar("🌐 IP da visita: " + ip.ip))
-  .catch(()=>log("IP: falhou"));
-
-// Cookie do SEU site (marca o visitante; na 2a visita já vem preenchido)
-document.cookie = "id=" + Math.random().toString(36).slice(2) + "; max-age=2592000";
-enviar("🍪 cookie do seu site: " + document.cookie);
-
-// Pings ao Reddit (voltam "opaque", é só demonstração)
-fetch("https://www.reddit.com/api/me.json",{mode:"no-cors",credentials:"include"})
-  .then(()=>log("/api/me.json -> enviado (opaque)"))
-  .catch(()=>log("/api/me.json -> falhou"));
+  .then(ip=>enviar({tipo:"ip", ip:ip.ip}))
+  .catch(()=>log("IP falhou"));
 </script>
 </body>
 </html>
